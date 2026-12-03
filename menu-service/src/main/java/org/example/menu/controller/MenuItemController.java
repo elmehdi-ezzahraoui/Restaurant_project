@@ -33,7 +33,7 @@ public class MenuItemController {
     }
 
     @GetMapping("/{id}")
-    public MenuItemResponse findById(@PathVariable Long id) {
+    public MenuItemResponse findById(@PathVariable("id") Long id) {
         return service.findById(id);
     }
 
@@ -44,13 +44,16 @@ public class MenuItemController {
     }
 
     @PutMapping("/{id}")
-    public MenuItemResponse update(@PathVariable Long id, @Valid @RequestBody MenuItemRequest request) {
+    public MenuItemResponse update(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody MenuItemRequest request
+    ) {
         return service.update(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable("id") Long id) {
         service.delete(id);
     }
 }
