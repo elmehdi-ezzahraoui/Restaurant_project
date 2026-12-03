@@ -1,39 +1,54 @@
 # Restaurant project
 
-## PostgreSQL local avec Docker
+## Demarrage local
 
-Prérequis : Docker Desktop, Java 21 et Maven.
+Prerequis : Docker Desktop, Java 21 et Maven.
 
-Depuis la racine du projet, démarrez PostgreSQL :
+Demarrez PostgreSQL depuis la racine du projet :
 
 ```powershell
 docker compose up -d postgres
 ```
 
-La base `restaurant_menu` est disponible sur `localhost:5433` (port hôte 5433,
-port PostgreSQL 5432 dans le conteneur). Les identifiants
-de développement sont `menu_user` / `menu_password`. Les données sont conservées
-dans le volume Docker `postgres_data`.
+La base `restaurant_menu` est exposee sur `localhost:5433`. Les identifiants
+locaux sont `menu_user` / `menu_password` et les donnees persistent dans le
+volume Docker `postgres_data`.
 
-Démarrez ensuite le microservice menu depuis la racine :
+Ouvrez trois terminaux a la racine et lancez les services dans cet ordre :
+
+```powershell
+mvn -pl Discovery-service spring-boot:run
+```
 
 ```powershell
 mvn -pl menu-service spring-boot:run
 ```
 
-L'API écoute sur `http://localhost:8080/api/v1/menu-items`.
+```powershell
+mvn -pl Gatway-service spring-boot:run
+```
 
-Pour arrêter PostgreSQL sans supprimer les données :
+Eureka est disponible sur `http://localhost:8761`. La Gateway ecoute sur
+`http://localhost:8080` et route les appels menu vers le microservice enregistre
+dans Eureka :
+
+```text
+http://localhost:8080/api/v1/menu-items
+```
+
+Le service menu ecoute directement sur `http://localhost:8082/api/v1/menu-items`.
+Les ports et l'URL Eureka peuvent etre ajustes avec `SERVER_PORT` et
+`EUREKA_SERVER_URL`. Les parametres PostgreSQL peuvent etre ajustes avec
+`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME` et `DB_PASSWORD`.
+
+Pour arreter PostgreSQL sans effacer ses donnees :
 
 ```powershell
 docker compose stop postgres
 ```
 
-Pour supprimer aussi les données locales :
+Pour supprimer aussi le volume de donnees :
 
 ```powershell
 docker compose down -v
 ```
-
-Les paramètres de connexion peuvent être remplacés avec `DB_HOST`, `DB_PORT`,
-`DB_NAME`, `DB_USERNAME` et `DB_PASSWORD`.
