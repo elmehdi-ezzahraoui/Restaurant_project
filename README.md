@@ -4,6 +4,40 @@
 
 Prerequis : Docker Desktop, Java 21 et Maven.
 
+### Tout lancer dans Docker
+
+Depuis la racine du projet, construisez les images et demarrez tous les services :
+
+```powershell
+docker compose up --build -d
+```
+
+Cette commande lance PostgreSQL, Eureka, `menu-service` et la Gateway. L'API est
+accessible via `http://localhost:8085/api/v1/menu-items` et le tableau Eureka
+via `http://localhost:8761`. Le port hote `8085` est utilise pour eviter le
+conflit local sur le port `8080`. PostgreSQL est accessible sur `localhost:5433`.
+
+Voir l'etat des conteneurs et leurs journaux :
+
+```powershell
+docker compose ps
+docker compose logs -f gateway-service menu-service discovery-service
+```
+
+Arreter les conteneurs sans supprimer les donnees PostgreSQL :
+
+```powershell
+docker compose down
+```
+
+Pour repartir de zero et supprimer aussi le volume PostgreSQL :
+
+```powershell
+docker compose down -v
+```
+
+### Lancement hors Docker
+
 Demarrez PostgreSQL depuis la racine du projet :
 
 ```powershell
