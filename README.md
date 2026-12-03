@@ -1,4 +1,4 @@
-# Restaurant project
+~~# Restaurant project
 
 ## Demarrage local
 
@@ -95,8 +95,16 @@ Pour supprimer aussi le volume de donnees :
 ```powershell
 docker compose down -v
 ```
+## Apercu du deploiement Docker
 
+![Conteneurs Docker Desktop - restaurant_project](screans/img.jpg)
+
+Cette capture d'ecran montre la stack `restaurant_project` en cours d'execution dans **Docker Desktop**, regroupant les quatre conteneurs principaux de l'architecture microservices :
+- **`postgres`** (`postgres:17-alpine`, port `5433:5432`) : la base de donnees PostgreSQL dediee a la persistance des donnees.
+- **`discovery-service`** (port `8761:8761`) : le serveur Eureka assurant l'enregistrement et la decouverte dynamique des services.
+- **`menu-service`** : le microservice Spring Boot charge de la gestion des plats du menu.
+- **`gateway-service`** (port `8085:8080`) : l'API Gateway centralisant et routant les requetes entrantes vers les microservices concernes.
 
 ## Realise par : 
 EZ-ZAHRAOUI El-Mehdi
-BOUICHNAD Hanae
+BOUICHNAD Hanae~~
