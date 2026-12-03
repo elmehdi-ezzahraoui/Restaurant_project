@@ -36,6 +36,15 @@ dans Eureka :
 http://localhost:8080/api/v1/menu-items
 ```
 
+Si le port 8080 est deja utilise, lancez la Gateway sur un autre port :
+
+```powershell
+$env:SERVER_PORT = "8085"
+mvn -pl Gatway-service spring-boot:run
+```
+
+Dans ce cas, utilisez `http://localhost:8085/api/v1/menu-items`.
+
 Le service menu ecoute directement sur `http://localhost:8082/api/v1/menu-items`.
 Les ports et l'URL Eureka peuvent etre ajustes avec `SERVER_PORT` et
 `EUREKA_SERVER_URL`. Les parametres PostgreSQL peuvent etre ajustes avec
