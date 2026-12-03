@@ -97,7 +97,7 @@ docker compose down -v
 ```
 ## Apercu du deploiement Docker
 
-![Conteneurs Docker Desktop - restaurant_project](screans/img.jpg)
+![Conteneurs Docker Desktop - restaurant_project](screans/img.png)
 
 Cette capture d'ecran montre la stack `restaurant_project` en cours d'execution dans **Docker Desktop**, regroupant les quatre conteneurs principaux de l'architecture microservices :
 - **`postgres`** (`postgres:17-alpine`, port `5433:5432`) : la base de donnees PostgreSQL dediee a la persistance des donnees.
