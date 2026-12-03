@@ -10,7 +10,8 @@ Depuis la racine du projet, démarrez PostgreSQL :
 docker compose up -d postgres
 ```
 
-La base `restaurant_menu` est disponible sur `localhost:5432`. Les identifiants
+La base `restaurant_menu` est disponible sur `localhost:5433` (port hôte 5433,
+port PostgreSQL 5432 dans le conteneur). Les identifiants
 de développement sont `menu_user` / `menu_password`. Les données sont conservées
 dans le volume Docker `postgres_data`.
 
