@@ -107,4 +107,7 @@ Cette capture d'ecran montre la stack `restaurant_project` en cours d'execution 
 
 ## Realise par : 
 EZ-ZAHRAOUI El-Mehdi
-BOUICHNAD Hanae~~
+BOUICHNAD Hanae
+
+## groupe :
+5 DDSI G:2
