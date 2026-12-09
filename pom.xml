@@ -12,6 +12,7 @@
         <module>menu-service</module>
         <module>Discovery-service</module>
         <module>Gatway-service</module>
+        <module>order-service</module>
     </modules>
 
     <properties>
