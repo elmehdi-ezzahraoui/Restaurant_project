@@ -11,6 +11,7 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U menu_user -d restaurant_menu"]
       interval: 5s
@@ -45,6 +46,27 @@ services:
       discovery-service:
         condition: service_started
 
+  order-service:
+    build:
+      context: .
+      dockerfile: order-service/Dockerfile
+    image: restaurant-order-service
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: restaurant_order
+      DB_USERNAME: order_user
+      DB_PASSWORD: order_password
+      EUREKA_SERVER_URL: http://discovery-service:8761/eureka/
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-service:
+        condition: service_started
+      menu-service:
+        condition: service_started
+
   gateway-service:
     build:
       context: .
@@ -60,6 +82,8 @@ services:
       discovery-service:
         condition: service_started
       menu-service:
+        condition: service_started
+      order-service:
         condition: service_started
 
 volumes:

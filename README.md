@@ -1,4 +1,4 @@
-~~# Restaurant project
+# Restaurant project
 
 ## Demarrage local
 
@@ -12,16 +12,16 @@ Depuis la racine du projet, construisez les images et demarrez tous les services
 docker compose up --build -d
 ```
 
-Cette commande lance PostgreSQL, Eureka, `menu-service` et la Gateway. L'API est
-accessible via `http://localhost:8085/api/v1/menu-items` et le tableau Eureka
-via `http://localhost:8761`. Le port hote `8085` est utilise pour eviter le
+Cette commande lance PostgreSQL, Eureka, `menu-service`, `order-service` et la Gateway. L'API est
+accessible via `http://localhost:8085/api/v1/menu-items` et `http://localhost:8085/api/v1/orders`,
+et le tableau Eureka via `http://localhost:8761`. Le port hote `8085` est utilise pour eviter le
 conflit local sur le port `8080`. PostgreSQL est accessible sur `localhost:5433`.
 
 Voir l'etat des conteneurs et leurs journaux :
 
 ```powershell
 docker compose ps
-docker compose logs -f gateway-service menu-service discovery-service
+docker compose logs -f gateway-service menu-service order-service discovery-service
 ```
 
 Arreter les conteneurs sans supprimer les donnees PostgreSQL :
@@ -95,17 +95,63 @@ Pour supprimer aussi le volume de donnees :
 ```powershell
 docker compose down -v
 ```
+
+## order-service
+
+Microservice de gestion des commandes, base `restaurant_order` (meme conteneur
+PostgreSQL, creee par `docker/postgres/01-create-order-db.sql`). Port direct :
+`8083`. Via la Gateway : `http://localhost:8085/api/v1/orders` (Docker).
+
+> Le script d'init ne s'execute que sur un volume vide : la premiere fois,
+> lancer `docker compose down -v` puis `docker compose up --build -d`.
+
+Hors Docker (apres Discovery-service et menu-service) :
+
+```powershell
+mvn -pl order-service spring-boot:run
+```
+
+| Methode | URL | Role |
+|---|---|---|
+| GET | `/api/v1/orders?status=PENDING` | Liste (filtre optionnel) |
+| GET | `/api/v1/orders/{id}` | Detail |
+| POST | `/api/v1/orders` | Creer une commande |
+| PUT | `/api/v1/orders/{id}` | Modifier (seulement si `PENDING`) |
+| PATCH | `/api/v1/orders/{id}/status` | Changer le statut |
+| DELETE | `/api/v1/orders/{id}` | Supprimer |
+
+Exemple de creation :
+
+```json
+{
+  "customerName": "Client 1",
+  "items": [
+    { "menuItemId": 1, "quantity": 2 },
+    { "menuItemId": 2, "quantity": 1 }
+  ]
+}
+```
+
+`order-service` appelle `menu-service` via OpenFeign (`GET /api/v1/menu-items/{id}`,
+resolu par Eureka) pour recuperer le nom et le prix. Le prix unitaire est copie
+dans la ligne de commande, le total est calcule. Plat inexistant ou indisponible :
+`400`. menu-service injoignable : `503`.
+
+Cycle de vie du statut : `PENDING -> CONFIRMED -> PREPARING -> READY -> DELIVERED`,
+annulation (`CANCELLED`) possible depuis `PENDING` ou `CONFIRMED`.
+
 ## Apercu du deploiement Docker
 
 ![Conteneurs Docker Desktop - restaurant_project](screans/img.png)
 
-Cette capture d'ecran montre la stack `restaurant_project` en cours d'execution dans **Docker Desktop**, regroupant les quatre conteneurs principaux de l'architecture microservices :
-- **`postgres`** (`postgres:17-alpine`, port `5433:5432`) : la base de donnees PostgreSQL dediee a la persistance des donnees.
+Cette capture d'ecran montre la stack `restaurant_project` en cours d'execution dans **Docker Desktop**, regroupant les cinq conteneurs principaux de l'architecture microservices :
+- **`postgres`** (`postgres:17-alpine`, port `5433:5432`) : la base de donnees PostgreSQL, qui heberge les bases `restaurant_menu` et `restaurant_order`.
 - **`discovery-service`** (port `8761:8761`) : le serveur Eureka assurant l'enregistrement et la decouverte dynamique des services.
 - **`menu-service`** : le microservice Spring Boot charge de la gestion des plats du menu.
+- **`order-service`** : le microservice Spring Boot charge de la gestion des commandes, qui appelle `menu-service` via OpenFeign.
 - **`gateway-service`** (port `8085:8080`) : l'API Gateway centralisant et routant les requetes entrantes vers les microservices concernes.
 
-## Realise par : 
+## Realise par :
 EZ-ZAHRAOUI El-Mehdi
 BOUICHNAD Hanae
 
