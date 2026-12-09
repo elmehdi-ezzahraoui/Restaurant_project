@@ -47,7 +47,7 @@ public class OrderService {
     public OrderResponse create(OrderRequest request) {
         CustomerOrder order = new CustomerOrder(request.customerName());
         fillItems(order, request.items());
-        return toResponse(repository.save(order));
+        return toResponse(repository.saveAndFlush(order));
     }
 
     public OrderResponse update(Long id, OrderRequest request) {
@@ -59,7 +59,7 @@ public class OrderService {
         order.setCustomerName(request.customerName());
         order.clearItems();
         fillItems(order, request.items());
-        return toResponse(repository.save(order));
+        return toResponse(repository.saveAndFlush(order));
     }
 
     public OrderResponse updateStatus(Long id, OrderStatus target) {
@@ -68,7 +68,7 @@ public class OrderService {
             throw new InvalidOrderException("Transition " + order.getStatus() + " -> " + target + " is not allowed");
         }
         order.setStatus(target);
-        return toResponse(repository.save(order));
+        return toResponse(repository.saveAndFlush(order));
     }
 
     public void delete(Long id) {
