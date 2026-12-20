@@ -37,7 +37,7 @@ class OrderServiceTest {
         repository = mock(OrderRepository.class);
         menuClient = mock(MenuServiceClient.class);
         service = new OrderService(repository, menuClient);
-        when(repository.save(any(CustomerOrder.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(repository.saveAndFlush(any(CustomerOrder.class))).thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     @Test

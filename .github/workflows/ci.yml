@@ -17,6 +17,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         os:
           - ubuntu-latest
@@ -52,7 +53,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rapports-${{ matrix.os }}-java${{ matrix.java }}
-          path: "**/target/surefire-reports/"
+          path: "**/target/surefire-reports/**"
           if-no-files-found: warn
 
   package:
@@ -94,7 +95,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: couverture
-          path: "**/target/site/jacoco/"
+          path: "**/target/site/jacoco/**"
           if-no-files-found: error
 
   deploy-recette:
