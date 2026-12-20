@@ -1,0 +1,205 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }}, Java ${{ matrix.java }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+        java:
+          - "17"
+          - "21"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+
+      - name: Verify
+        run: mvn -B -ntp clean verify
+
+      - name: Summarize Surefire reports
+        if: always()
+        shell: bash
+        run: |
+          echo "## Résultats des tests (${{ matrix.os }}, Java ${{ matrix.java }})" >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r report; do
+            grep -h "Tests run" "$report" >> "$GITHUB_STEP_SUMMARY" || true
+          done < <(find . -type f -path '*/target/surefire-reports/*.txt' | sort)
+
+      - name: Upload Surefire reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-${{ matrix.os }}-java${{ matrix.java }}
+          path: "**/target/surefire-reports/"
+          if-no-files-found: warn
+
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Build and verify
+        run: mvn -B -ntp clean verify
+
+      - name: Summarize line coverage
+        shell: bash
+        run: |
+          mapfile -t reports < <(find . -type f -path '*/target/site/jacoco/jacoco.csv' | sort)
+          if [ "${#reports[@]}" -eq 0 ]; then
+            echo "JaCoCo CSV report not found." >&2
+            exit 1
+          fi
+          COUV=$(awk -F, 'FNR>1 {m+=$8; c+=$9} END {if (m+c == 0) exit 1; printf "%.1f", 100*c/(m+c)}' "${reports[@]}")
+          echo "### Couverture des lignes: ${COUV} %" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload application JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: menu-service/target/menu-service-1.0-SNAPSHOT.jar
+          if-no-files-found: error
+
+      - name: Upload JaCoCo reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: couverture
+          path: "**/target/site/jacoco/"
+          if-no-files-found: error
+
+  deploy-recette:
+    needs: package
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: recette
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: restaurant_menu
+          POSTGRES_USER: menu_user
+          POSTGRES_PASSWORD: menu_password
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U menu_user -d restaurant_menu"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download application JAR
+        uses: actions/download-artifact@v4
+        with:
+          name: app
+          path: target
+
+      - name: Launch application
+        env:
+          DB_HOST: localhost
+          DB_PORT: "5433"
+          DB_NAME: restaurant_menu
+          DB_USERNAME: menu_user
+          DB_PASSWORD: menu_password
+        shell: bash
+        run: |
+          java -jar target/menu-service-1.0-SNAPSHOT.jar > recette.log 2>&1 &
+          app_pid=$!
+          for attempt in {1..30}; do
+            if ! kill -0 "$app_pid" 2>/dev/null; then
+              cat recette.log
+              exit 1
+            fi
+            if grep -q "Started .* in " recette.log; then
+              kill "$app_pid"
+              wait "$app_pid" 2>/dev/null || true
+              echo "Application started successfully in the recette environment."
+              exit 0
+            fi
+            sleep 2
+          done
+          cat recette.log
+          kill "$app_pid" 2>/dev/null || true
+          wait "$app_pid" 2>/dev/null || true
+          echo "Application did not start within 60 seconds."
+          exit 1
+
+  docker:
+    needs: package
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: menu-service/Dockerfile
+          push: true
+          tags: |
+            ${{ vars.DOCKERHUB_USERNAME }}/restaurant-menu-service:${{ github.sha }}
+            ${{ vars.DOCKERHUB_USERNAME }}/restaurant-menu-service:latest
+
+  release:
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download application JAR
+        uses: actions/download-artifact@v4
+        with:
+          name: app
+          path: target
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: target/menu-service-1.0-SNAPSHOT.jar
