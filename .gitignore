@@ -37,3 +37,9 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Terraform (démo locale) ###
+.terraform/
+*.tfstate
+*.tfstate.*
+.env.terraform
