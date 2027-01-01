@@ -164,6 +164,11 @@ jobs:
     needs: package
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service:
+          - menu-service
+          - order-service
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -181,11 +186,11 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: menu-service/Dockerfile
+          file: ${{ matrix.service }}/Dockerfile
           push: true
           tags: |
-            ${{ vars.DOCKERHUB_USERNAME }}/restaurant-menu-service:${{ github.sha }}
-            ${{ vars.DOCKERHUB_USERNAME }}/restaurant-menu-service:latest
+            ${{ vars.DOCKERHUB_USERNAME }}/restaurant-${{ matrix.service }}:${{ github.sha }}
+            ${{ vars.DOCKERHUB_USERNAME }}/restaurant-${{ matrix.service }}:latest
 
   release:
     needs: package

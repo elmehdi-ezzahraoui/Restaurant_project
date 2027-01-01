@@ -304,7 +304,7 @@ Le workflow `.github/workflows/ci.yml` se declenche sur chaque push et Pull Requ
 | `build` | `mvn clean verify` sur Ubuntu et Windows, Java 17 et 21, rapports Surefire |
 | `package` | Build, couverture JaCoCo, archive du JAR de `menu-service` |
 | `deploy-recette` | Demarrage de `menu-service` avec une base PostgreSQL de recette (sur `main`) |
-| `docker` | Build et push de l'image sur Docker Hub (sur `main`) |
+| `docker` | Build et push des images `restaurant-menu-service` et `restaurant-order-service` sur Docker Hub (matrix, sur `main`) |
 | `release` | Release GitHub avec le JAR (sur un tag `v*`) |
 
 ### Captures Jira
