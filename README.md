@@ -323,6 +323,55 @@ Le workflow `.github/workflows/ci.yml` se declenche sur chaque push et Pull Requ
 ![Tableau en cours de sprint 2](screenshots/jira/sprint2-tableau.png)
 ![Fin du sprint 2](screenshots/jira/sprint2-fin.png)
 
+### Documentation Confluence
+
+La documentation du projet est dans l'espace Confluence **Restaurant Microservices** (cle `RM`) : architecture, backlog, sprints et retrospectives, tracabilite, CI/CD et guide d'installation.
+
+**Accueil de l'espace Confluence**
+
+![Accueil de l'espace Confluence](screenshots/confluence/01-accueil.png)
+
+**Architecture**
+
+![Architecture](screenshots/confluence/02-architecture.png)
+
+**Backlog et user stories**
+
+![Backlog et user stories](screenshots/confluence/03-backlog-user-stories.png)
+
+**Sprints**
+
+![Sprints](screenshots/confluence/04-sprints.png)
+
+**Sprint 1 - Fondations**
+
+![Sprint 1 - Fondations](screenshots/confluence/05-sprint1.png)
+
+**Retrospective du sprint 1**
+
+![Retrospective du sprint 1](screenshots/confluence/06-sprint1-retrospective.png)
+
+**Sprint 2 - Livraison**
+
+![Sprint 2 - Livraison](screenshots/confluence/07-sprint2.png)
+
+**Retrospective du sprint 2**
+
+![Retrospective du sprint 2](screenshots/confluence/08-sprint2-retrospective.png)
+
+**Tracabilite et workflow Git**
+
+![Tracabilite et workflow Git](screenshots/confluence/09-tracabilite-workflow-git.png)
+
+**CI/CD et deploiement Docker**
+
+![CI/CD et deploiement Docker](screenshots/confluence/10-cicd-docker.png)
+
+**Guide d'installation**
+
+![Guide d'installation](screenshots/confluence/11-guide-installation.png)
+
+
 ## Realise par :
 EZ-ZAHRAOUI El-Mehdi
 BOUICHNAD Hanae
